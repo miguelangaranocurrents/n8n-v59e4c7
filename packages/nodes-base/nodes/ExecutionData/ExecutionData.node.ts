@@ -120,8 +120,11 @@ export class ExecutionData implements INodeType {
 
 					const values = dataToSave.reduce(
 						(acc, { key, value }) => {
-							const valueToSet = value ? value : nodeVersion >= 1.1 ? '' : value;
-							acc[key] = valueToSet;
+							// Only nullish values fall back to empty string; falsy values such as `0`
+							// and `false` are valid and must be kept. Metadata only accepts strings and
+							// numbers, so other resolved values (e.g. booleans) are stringified.
+							const valueToSet: unknown = value ?? (nodeVersion >= 1.1 ? '' : value);
+							acc[key] = valueToSet == null ? (valueToSet as string) : String(valueToSet);
 							return acc;
 						},
 						{} as { [key: string]: string },
